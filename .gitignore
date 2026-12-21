@@ -1,0 +1,8 @@
+*.state
+*.sock
+*.log
+*.pid
+*.tgz
+.env*
+tailscaled.state*
+state/

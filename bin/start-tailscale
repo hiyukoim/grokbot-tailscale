@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# start-tailscale — start tailscaled with binaries and node state kept under $HOME
+# (survives replacement of the OS disk on Grok Bot's shared computer).
+# Idempotent: if tailscaled is already running it only reports status.
+set -uo pipefail
+
+BIN_DIR="${TAILSCALE_BIN_DIR:-$HOME/.local/bin}"
+STATE_DIR="${TAILSCALE_STATE_DIR:-$HOME/.local/share/tailscale}"
+SOCK="${TAILSCALE_SOCKET:-/var/run/tailscale/tailscaled.sock}"
+LOG="${TAILSCALE_LOG:-/tmp/tailscaled.log}"
+TAILSCALED="$BIN_DIR/tailscaled"
+
+[ -x "$TAILSCALED" ] || { echo "error: $TAILSCALED not found — run ./install.sh first" >&2; exit 1; }
+
+sudo mkdir -p "$(dirname "$SOCK")"
+mkdir -p "$STATE_DIR"; chmod 700 "$STATE_DIR"
+
+if pgrep -x tailscaled >/dev/null; then
+  echo "tailscaled already running"
+  pgrep -a -x tailscaled
+  exit 0
+fi
+
+run_daemon() {
+  sudo nohup "$TAILSCALED" "$@" \
+    --state="$STATE_DIR/tailscaled.state" \
+    --socket="$SOCK" \
+    --statedir="$STATE_DIR" >"$LOG" 2>&1 &
+}
+
+echo "starting tailscaled (TUN mode)…"
+run_daemon
+for _ in $(seq 1 20); do [ -S "$SOCK" ] && break; sleep 0.5; done
+
+if ! pgrep -x tailscaled >/dev/null; then
+  echo "TUN start failed, falling back to userspace-networking"
+  run_daemon --tun=userspace-networking
+  sleep 3
+fi
+
+[ -f "$STATE_DIR/tailscaled.state" ] && sudo chmod 600 "$STATE_DIR/tailscaled.state"
+
+if pgrep -a -x tailscaled; then
+  echo "ok. log: $LOG"
+  echo "first time? run: sudo $BIN_DIR/tailscale --socket=$SOCK up --accept-dns=false"
+else
+  echo "error: tailscaled did not start — see $LOG" >&2; exit 1
+fi

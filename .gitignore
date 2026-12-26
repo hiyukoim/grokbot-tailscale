@@ -6,3 +6,5 @@
 .env*
 tailscaled.state*
 state/
+ssh_host_*
+ssh/

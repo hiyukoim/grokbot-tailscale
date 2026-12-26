@@ -31,6 +31,7 @@ mkdir -p "$BIN_DIR" "$HOME/bin" "$STATE_DIR"
 chmod 700 "$STATE_DIR"
 install -m 0755 "$TMP/$PKG/tailscale" "$TMP/$PKG/tailscaled" "$BIN_DIR/"
 install -m 0755 "$HERE/bin/start-tailscale" "$HOME/bin/start-tailscale"
+install -m 0755 "$HERE/bin/tailscale-ssh" "$HOME/bin/tailscale-ssh"
 
 "$BIN_DIR/tailscale" version | head -1
 cat <<EOF
@@ -39,5 +40,6 @@ Installed. Next steps:
   1. ~/bin/start-tailscale
   2. sudo $BIN_DIR/tailscale --socket=/var/run/tailscale/tailscaled.sock up --accept-dns=false
      → open the printed login URL and approve this machine
+Optional, off by default: ~/bin/tailscale-ssh on   (SSH from your own tailnet devices)
 After an OS-disk update, just run: ~/bin/start-tailscale
 EOF

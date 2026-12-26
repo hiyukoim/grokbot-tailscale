@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# tailscale-ssh: turn Tailscale's built-in SSH server on or off for this node.
+# Off by default. The setting and the SSH host keys are kept in the Tailscale
+# state dir under $HOME, so ~/bin/start-tailscale alone brings SSH back after
+# an OS update. No openssh-server, no key files, no passwords.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+BIN_DIR="${TAILSCALE_BIN_DIR:-$HOME/.local/bin}"
+STATE_DIR="${TAILSCALE_STATE_DIR:-$HOME/.local/share/tailscale}"
+SOCK="${TAILSCALE_SOCKET:-/var/run/tailscale/tailscaled.sock}"
+TAILSCALE="$BIN_DIR/tailscale"
+
+usage() { echo "usage: $(basename "$0") on|off|status" >&2; exit 2; }
+die() { echo "error: $*" >&2; exit 1; }
+ts() { sudo "$TAILSCALE" --socket="$SOCK" "$@"; }
+
+# First value of a string field in `tailscale status --json` (read from $JSON).
+field() { sed -n "s/^[[:space:]]*\"$1\": \"\([^\"]*\)\".*/\1/p" <<<"$JSON" | head -1; }
+
+load_status() {
+  JSON="$(ts status --json --peers=false)" || die "tailscaled does not answer on $SOCK"
+  STATE="$(field BackendState)"
+}
+
+# SHA256 fingerprint of the ed25519 host key, in the form ssh shows on the
+# first connection. tailscaled prefers a key in /etc/ssh if there is one.
+SYS_KEY=/etc/ssh/ssh_host_ed25519_key
+OWN_KEY="$STATE_DIR/ssh/ssh_host_ed25519_key"
+fingerprint() {
+  local hex
+  hex="$(
+    if [ -s "$SYS_KEY.pub" ]; then
+      awk '{print $2}' "$SYS_KEY.pub" | base64 -d
+    else
+      # ssh wire format: length + "ssh-ed25519", length + 32-byte public key
+      printf '\0\0\0\013ssh-ed25519\0\0\0\040'
+      sudo openssl pkey -in "$OWN_KEY" -pubout -outform DER 2>/dev/null | tail -c 32
+    fi | sha256sum | cut -d' ' -f1
+  )"
+  printf '%b' "$(sed 's/../\\x&/g' <<<"$hex")" | base64 | tr -d '=\n'
+}
+
+show() {
+  local mode=userspace warn
+  grep -q '"TUN": true' <<<"$JSON" && mode=TUN
+  echo "tailscale: $STATE ($mode networking)"
+  if ! grep -q '"RunSSH": true' <<<"$(ts debug prefs)"; then echo "ssh: off"; return; fi
+  echo "ssh: on, over the tailnet only"
+  if [ -s "$SYS_KEY.pub" ]; then
+    echo "note: the host key comes from /etc/ssh (openssh-server) and changes after an OS update"
+  fi
+  if [ -s "$SYS_KEY.pub" ] || { command -v openssl >/dev/null && sudo test -s "$OWN_KEY"; }; then
+    echo "host key: ED25519 SHA256:$(fingerprint)"
+  else
+    echo "host key: can't show the fingerprint (no openssl or no key yet)"
+  fi
+  warn="$(sed -n '/"Health": \[/,/\]/p' <<<"$JSON" | grep 'SSH' | sed 's/^[[:space:]]*"//; s/",\{0,1\}$//')"
+  [ -n "$warn" ] && echo "warning: $warn"
+  echo "from another device on your tailnet: ssh $(id -un)@$(field DNSName | cut -d. -f1)"
+}
+
+[ $# -eq 1 ] || usage
+case "$1" in on|off|status) ;; *) usage ;; esac
+[ -x "$TAILSCALE" ] || die "$TAILSCALE not found, run ./install.sh first"
+
+if ! pgrep -x tailscaled >/dev/null; then
+  [ "$1" = on ] || die "tailscaled is not running, run start-tailscale first"
+  "$HERE/start-tailscale" || exit 1
+fi
+load_status
+
+case "$1" in
+  on)
+    [ "$STATE" = Running ] || die "Tailscale is not signed in (state: $STATE). Sign in first, then run this again."
+    ts set --ssh || die "could not turn SSH on"
+    sleep 1; load_status; show ;;
+  off)
+    ts set --ssh=false || die "could not turn SSH off"
+    echo "ssh: off" ;;
+  status) show ;;
+esac

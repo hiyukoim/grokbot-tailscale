@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/hiyukoim/grokbot-tailscale/stargazers"><img src="https://img.shields.io/github/stars/hiyukoim/grokbot-tailscale?style=flat&logo=github" alt="GitHub Stars"></a></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · Bahasa Indonesia · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · Bahasa Indonesia · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
 
 Konfigurasi minimal untuk mencegah **Tailscale hilang setiap kali OS diperbarui** di komputer Linux bersama milik Grok Bot. Konfigurasi ini tidak memakai paket apt root maupun systemd. Biner statis resmi dan state node Tailscale disimpan di bawah `$HOME` (`/home/box`) yang persisten. Jadi, meskipun disk OS diganti, Anda bisa kembali sebagai node yang sama dengan **satu perintah dan tanpa autentikasi ulang**.
 
@@ -75,4 +75,4 @@ Komputer ini tidak punya systemd maupun hook boot untuk pengguna. Dengan `./inst
 
 ## Lisensi
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/hiyukoim/grokbot-tailscale/stargazers"><img src="https://img.shields.io/github/stars/hiyukoim/grokbot-tailscale?style=flat&logo=github" alt="GitHub Stars"></a></p>
 
-<p align="center"><a href="README.md">English</a> · 日本語 · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="../../README.md">English</a> · 日本語 · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
 
 Grok Bot の共有 Linux コンピュータで、**OS 更新のたびに Tailscale が消える問題**を防ぐための最小構成です。root の apt パッケージや systemd を使わず、公式の静的バイナリと Tailscale ノード状態（state）を永続領域 `$HOME`（`/home/box`）配下に置くので、OS ディスクが差し替えられても **コマンド 1 回・再認証なし** で同じノードとして復帰できます。
 
@@ -75,4 +75,4 @@ state が残っているので再認証は不要です。ノードキーが失�
 
 ## ライセンス
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

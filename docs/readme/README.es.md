@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/hiyukoim/grokbot-tailscale/stargazers"><img src="https://img.shields.io/github/stars/hiyukoim/grokbot-tailscale?style=flat&logo=github" alt="GitHub Stars"></a></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · Español · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · Español · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
 
 Una configuración mínima para evitar que **Tailscale desaparezca con cada actualización del sistema operativo** en el equipo Linux compartido de Grok Bot. No usa paquetes apt de root ni systemd. Los binarios estáticos oficiales y el estado (state) del nodo de Tailscale se guardan en `$HOME` (`/home/box`), que es persistente. Así, aunque se reemplace el disco del sistema, puedes volver como el mismo nodo con **un solo comando y sin autenticarte de nuevo**.
 
@@ -75,4 +75,4 @@ El equipo no tiene systemd ni un mecanismo de arranque para usuarios. Con `./ins
 
 ## Licencia
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

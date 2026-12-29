@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/hiyukoim/grokbot-tailscale/stargazers"><img src="https://img.shields.io/github/stars/hiyukoim/grokbot-tailscale?style=flat&logo=github" alt="GitHub Stars"></a></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · 简体中文 · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · 简体中文 · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
 
 这是一套最小配置，用来解决 Grok Bot 共享 Linux 电脑上**每次系统更新后 Tailscale 都会消失的问题**。它不使用 root 的 apt 软件包，也不使用 systemd，而是把官方静态二进制文件和 Tailscale 节点状态（state）放在会持久保留的 `$HOME`（`/home/box`）下。这样即使系统盘被替换，也只需**一条命令、无需重新认证**，就能以同一个节点恢复连接。
 
@@ -75,4 +75,4 @@ state 仍然保留，因此无需重新认证。只有在节点密钥过期或�
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

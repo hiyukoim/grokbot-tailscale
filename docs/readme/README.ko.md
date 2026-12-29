@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/hiyukoim/grokbot-tailscale/stargazers"><img src="https://img.shields.io/github/stars/hiyukoim/grokbot-tailscale?style=flat&logo=github" alt="GitHub Stars"></a></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · 한국어 · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ja.md">日本語</a> · 한국어 · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
 
 Grok Bot의 공유 Linux 컴퓨터에서 **OS가 업데이트될 때마다 Tailscale이 사라지는 문제**를 막기 위한 최소 구성입니다. root apt 패키지나 systemd를 쓰지 않고, 공식 정적 바이너리와 Tailscale 노드 상태(state)를 영구 영역인 `$HOME`(`/home/box`) 아래에 둡니다. 그래서 OS 디스크가 교체되어도 **명령 한 번으로, 재인증 없이** 같은 노드로 복귀할 수 있습니다.
 
@@ -75,4 +75,4 @@ state가 남아 있으므로 다시 인증할 필요가 없습니다. 노드 키
 
 ## 라이선스
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

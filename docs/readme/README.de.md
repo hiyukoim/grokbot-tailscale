@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/hiyukoim/grokbot-tailscale/stargazers"><img src="https://img.shields.io/github/stars/hiyukoim/grokbot-tailscale?style=flat&logo=github" alt="GitHub Stars"></a></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · Deutsch · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · Deutsch · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a></p>
 
 Eine minimale Einrichtung, die verhindert, dass **Tailscale bei jedem Betriebssystem-Update verschwindet**, und zwar auf dem gemeinsam genutzten Linux-Rechner von Grok Bot. Sie kommt ohne apt-Pakete mit Root-Rechten und ohne systemd aus. Die offiziellen statischen Binärdateien und der Zustand (State) des Tailscale-Knotens liegen unter `$HOME` (`/home/box`), das erhalten bleibt. Auch wenn die Systemfestplatte ersetzt wird, bist du deshalb mit **einem einzigen Befehl und ohne erneute Anmeldung** wieder als derselbe Knoten verbunden.
 
@@ -75,4 +75,4 @@ Auf dem Rechner gibt es weder systemd noch einen Boot-Hook für Benutzer. Mit `.
 
 ## Lizenz
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

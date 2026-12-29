@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/hiyukoim/grokbot-tailscale/stargazers"><img src="https://img.shields.io/github/stars/hiyukoim/grokbot-tailscale?style=flat&logo=github" alt="GitHub Stars"></a></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · Tiếng Việt · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a> · <a href="README.id.md">Bahasa Indonesia</a> · Tiếng Việt · <a href="README.tr.md">Türkçe</a></p>
 
 Đây là cấu hình tối giản giúp **Tailscale không bị mất sau mỗi lần cập nhật hệ điều hành** trên máy tính Linux dùng chung của Grok Bot. Cấu hình này không dùng gói apt của root hay systemd. Các tệp nhị phân tĩnh chính thức và trạng thái (state) của node Tailscale được lưu trong `$HOME` (`/home/box`), là vùng được giữ lại. Nhờ vậy, dù ổ đĩa hệ điều hành bị thay thế, bạn vẫn có thể quay lại đúng node cũ chỉ với **một lệnh và không cần xác thực lại**.
 
@@ -75,4 +75,4 @@ Máy tính này không có systemd và cũng không có hook khởi động cho 
 
 ## Giấy phép
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

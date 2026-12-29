@@ -29,6 +29,7 @@ An apt hold or the official apt repository can't prevent this, because the whole
 | Persistent state | Fixes `--state` / `--statedir` to `~/.local/share/tailscale` (`700`, state file `600`) |
 | Idempotent start | If `tailscaled` is already running, it only shows the running process and exits |
 | TUN → userspace fallback | Where `tailscaled` can't start with TUN, restarts it with `--tun=userspace-networking` |
+| Watchdog | `tailscale-keepalive` checks every 20 s, restarts `tailscaled` if it dies, and makes the kernel less likely to kill it when memory runs out |
 | Leaves DNS alone | The first `up` uses `--accept-dns=false` |
 
 ## Layout
@@ -38,6 +39,8 @@ An apt hold or the official apt repository can't prevent this, because the whole
 | `~/.local/bin/tailscale`, `~/.local/bin/tailscaled` | Official binaries |
 | `~/.local/share/tailscale/` | Node state (**secret**) |
 | `~/bin/start-tailscale` | Start and recovery helper |
+| `~/bin/tailscale-keepalive` | Watchdog |
+| `~/bin/npm-sh` | Optional npm script shell that starts the watchdog |
 | `/var/run/tailscale/tailscaled.sock` | Socket (on the OS side, recreated each time) |
 | `/tmp/tailscaled.log` | Log |
 
@@ -54,10 +57,14 @@ sudo ~/.local/bin/tailscale --socket=/var/run/tailscale/tailscaled.sock up --acc
 ## After an OS update (one command)
 
 ```bash
-~/bin/start-tailscale
+~/bin/tailscale-keepalive
 ```
 
-The state is still there, so you don't need to authenticate again. Run `up` again only if the node key has expired or been deleted. Nothing starts automatically: someone has to run this command after an OS update.
+The state is still there, so you don't need to authenticate again. Run `up` again only if the node key has expired or been deleted. It prints `tailscale: Running` once Tailscale is usable, and is safe to run any time.
+
+## Starting automatically
+
+The computer has no systemd and no boot hook for users. With `./install.sh --autostart`, `~/.npmrc` gets `script-shell=~/bin/npm-sh` (written as a full path). A bot's npm-based connectors start when the bot wakes, and that starts the watchdog too. Until a bot with such a connector wakes, Tailscale stays off. This applies to every `npm` / `npx` command you run; to undo it, delete that line.
 
 ## Security and privacy
 

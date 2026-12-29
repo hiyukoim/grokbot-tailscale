@@ -29,6 +29,7 @@ apt hold 或官方 apt 软件源都无法避免这个问题，因为整个软件
 | 持久保存 state | 将 `--state` / `--statedir` 固定为 `~/.local/share/tailscale`（权限 `700`，state 文件为 `600`） |
 | 幂等启动 | 如果 `tailscaled` 已在运行，只显示正在运行的进程并退出 |
 | TUN → userspace 回退 | 在无法以 TUN 启动的环境中，改用 `--tun=userspace-networking` 重新启动 |
+| 守护 | `tailscale-keepalive` 每 20 秒检查一次，`tailscaled` 停止时重新启动，并降低内存不足时被系统强制结束的可能性 |
 | 不接管 DNS | 首次 `up` 使用 `--accept-dns=false` |
 
 ## 文件位置
@@ -38,6 +39,8 @@ apt hold 或官方 apt 软件源都无法避免这个问题，因为整个软件
 | `~/.local/bin/tailscale`、`~/.local/bin/tailscaled` | 官方二进制文件 |
 | `~/.local/share/tailscale/` | 节点 state（**机密信息**） |
 | `~/bin/start-tailscale` | 启动和恢复脚本 |
+| `~/bin/tailscale-keepalive` | 守护脚本 |
+| `~/bin/npm-sh` | 可选的 npm shell，会同时启动守护脚本 |
 | `/var/run/tailscale/tailscaled.sock` | 套接字（位于系统盘，每次重新创建） |
 | `/tmp/tailscaled.log` | 日志 |
 
@@ -54,10 +57,14 @@ sudo ~/.local/bin/tailscale --socket=/var/run/tailscale/tailscaled.sock up --acc
 ## 系统更新后恢复（一条命令）
 
 ```bash
-~/bin/start-tailscale
+~/bin/tailscale-keepalive
 ```
 
-由于 state 仍然保留，无需重新认证。只有当节点密钥已过期或被删除时，才需要重新执行 `up`。脚本不会自动启动，系统更新后需要有人运行这条命令。
+state 仍然保留，因此无需重新认证。只有在节点密钥过期或被删除时才需要重新运行 `up`。Tailscale 可用后会显示 `tailscale: Running`，随时运行都是安全的。
+
+## 自动启动
+
+这台电脑没有 systemd，也没有用户可用的开机钩子。使用 `./install.sh --autostart` 会在 `~/.npmrc` 中加入 `script-shell=~/bin/npm-sh`（实际写入完整路径）。机器人被唤醒时，基于 npm 的连接器会启动，守护脚本也随之启动。在带有这类连接器的机器人被唤醒之前，Tailscale 会保持关闭。此设置对所有 `npm` / `npx` 命令生效；如需撤销，删除该行即可。
 
 ## 安全与隐私
 

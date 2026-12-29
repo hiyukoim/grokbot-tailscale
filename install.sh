@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 # install.sh — install official Tailscale static binaries + state dir under $HOME
+# --autostart also starts the watchdog whenever a bot's npm-based connectors launch (edits ~/.npmrc)
 set -euo pipefail
+
+AUTOSTART=0
+case "${1:-}" in
+  "") ;;
+  --autostart) AUTOSTART=1 ;;
+  *) echo "usage: $0 [--autostart]" >&2; exit 2 ;;
+esac
 
 TAILSCALE_VERSION="${TAILSCALE_VERSION:-1.106.6}"
 BIN_DIR="$HOME/.local/bin"
@@ -30,7 +38,18 @@ tar -xzf "$TMP/ts.tgz" -C "$TMP"
 mkdir -p "$BIN_DIR" "$HOME/bin" "$STATE_DIR"
 chmod 700 "$STATE_DIR"
 install -m 0755 "$TMP/$PKG/tailscale" "$TMP/$PKG/tailscaled" "$BIN_DIR/"
-install -m 0755 "$HERE/bin/start-tailscale" "$HOME/bin/start-tailscale"
+install -m 0755 "$HERE/bin/start-tailscale" "$HERE/bin/tailscale-keepalive" "$HERE/bin/npm-sh" "$HOME/bin/"
+
+if [ "$AUTOSTART" = 1 ]; then
+  if grep -qsE '^script-shell *= *'"$HOME/bin/npm-sh"'$' "$HOME/.npmrc"; then
+    echo "autostart already set in ~/.npmrc"
+  elif grep -qsE '^script-shell *=' "$HOME/.npmrc"; then
+    echo "warning: ~/.npmrc already sets another script-shell; autostart not changed" >&2
+  else
+    echo "script-shell=$HOME/bin/npm-sh" >>"$HOME/.npmrc"
+    echo "autostart added to ~/.npmrc"
+  fi
+fi
 
 "$BIN_DIR/tailscale" version | head -1
 cat <<EOF
@@ -39,5 +58,5 @@ Installed. Next steps:
   1. ~/bin/start-tailscale
   2. sudo $BIN_DIR/tailscale --socket=/var/run/tailscale/tailscaled.sock up --accept-dns=false
      → open the printed login URL and approve this machine
-After an OS-disk update, just run: ~/bin/start-tailscale
+To keep it running, and after an OS-disk update: ~/bin/tailscale-keepalive
 EOF

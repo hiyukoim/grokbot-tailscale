@@ -29,6 +29,7 @@ Weder ein apt-Hold noch das offizielle apt-Repository verhindern das, weil auch 
 | Dauerhafter State | Legt `--state` / `--statedir` auf `~/.local/share/tailscale` fest (`700`, State-Datei `600`) |
 | Idempotenter Start | Läuft `tailscaled` bereits, wird nur der laufende Prozess angezeigt |
 | Fallback TUN → userspace | Wo der Start mit TUN nicht möglich ist, folgt ein Neustart mit `--tun=userspace-networking` |
+| Überwachung | `tailscale-keepalive` prüft alle 20 s, startet `tailscaled` nach einem Absturz neu und senkt das Risiko, dass der Kernel es bei Speichermangel beendet |
 | Lässt DNS in Ruhe | Das erste `up` verwendet `--accept-dns=false` |
 
 ## Speicherorte
@@ -38,6 +39,8 @@ Weder ein apt-Hold noch das offizielle apt-Repository verhindern das, weil auch 
 | `~/.local/bin/tailscale`, `~/.local/bin/tailscaled` | Offizielle Binärdateien |
 | `~/.local/share/tailscale/` | State des Knotens (**geheim**) |
 | `~/bin/start-tailscale` | Skript zum Starten und Wiederherstellen |
+| `~/bin/tailscale-keepalive` | Überwachung |
+| `~/bin/npm-sh` | Optionale npm-Shell, die auch die Überwachung startet |
 | `/var/run/tailscale/tailscaled.sock` | Socket (auf der Systemseite, wird jedes Mal neu angelegt) |
 | `/tmp/tailscaled.log` | Protokoll |
 
@@ -54,10 +57,14 @@ sudo ~/.local/bin/tailscale --socket=/var/run/tailscale/tailscaled.sock up --acc
 ## Nach einem Betriebssystem-Update (ein Befehl)
 
 ```bash
-~/bin/start-tailscale
+~/bin/tailscale-keepalive
 ```
 
-Der State ist noch vorhanden, eine erneute Anmeldung ist also nicht nötig. Führe `up` nur dann noch einmal aus, wenn der Knotenschlüssel abgelaufen ist oder gelöscht wurde. Es startet nichts automatisch: Nach einem Betriebssystem-Update muss jemand diesen Befehl ausführen.
+Der State ist noch vorhanden, eine neue Anmeldung ist also nicht nötig. Führe `up` nur erneut aus, wenn der Knotenschlüssel abgelaufen ist oder gelöscht wurde. Sobald Tailscale nutzbar ist, erscheint `tailscale: Running`. Der Befehl kann jederzeit gefahrlos ausgeführt werden.
+
+## Automatischer Start
+
+Auf dem Rechner gibt es weder systemd noch einen Boot-Hook für Benutzer. Mit `./install.sh --autostart` wird `script-shell=~/bin/npm-sh` (als vollständiger Pfad) in `~/.npmrc` eingetragen. Wenn ein Bot aufwacht, starten seine npm-basierten Konnektoren und damit auch die Überwachung. Bis ein Bot mit einem solchen Konnektor aufwacht, bleibt Tailscale aus. Die Einstellung gilt für alle `npm`- und `npx`-Befehle. Zum Rückgängigmachen die Zeile löschen.
 
 ## Sicherheit und Datenschutz
 

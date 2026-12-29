@@ -29,6 +29,7 @@ Usar hold no apt ou o repositório apt oficial não resolve, porque todo o banco
 | State persistente | Fixa `--state` / `--statedir` em `~/.local/share/tailscale` (`700`, arquivo de state `600`) |
 | Inicialização idempotente | Se o `tailscaled` já estiver rodando, apenas mostra o processo em execução e termina |
 | Fallback de TUN → userspace | Onde não é possível iniciar com TUN, reinicia com `--tun=userspace-networking` |
+| Monitoramento | O `tailscale-keepalive` verifica a cada 20 s, reinicia o `tailscaled` se ele cair e reduz a chance de o kernel encerrá-lo quando falta memória |
 | Não assume o DNS | O primeiro `up` usa `--accept-dns=false` |
 
 ## Onde fica cada coisa
@@ -38,6 +39,8 @@ Usar hold no apt ou o repositório apt oficial não resolve, porque todo o banco
 | `~/.local/bin/tailscale`, `~/.local/bin/tailscaled` | Binários oficiais |
 | `~/.local/share/tailscale/` | State do nó (**secreto**) |
 | `~/bin/start-tailscale` | Script de inicialização e recuperação |
+| `~/bin/tailscale-keepalive` | Monitoramento |
+| `~/bin/npm-sh` | Shell opcional do npm que também inicia o monitoramento |
 | `/var/run/tailscale/tailscaled.sock` | Socket (no disco do sistema, recriado a cada vez) |
 | `/tmp/tailscaled.log` | Log |
 
@@ -54,10 +57,14 @@ sudo ~/.local/bin/tailscale --socket=/var/run/tailscale/tailscaled.sock up --acc
 ## Depois de uma atualização do sistema (um comando)
 
 ```bash
-~/bin/start-tailscale
+~/bin/tailscale-keepalive
 ```
 
-Como o state continua lá, não é preciso autenticar de novo. Execute `up` novamente apenas se a chave do nó tiver expirado ou sido excluída. Nada é iniciado automaticamente: alguém precisa executar esse comando depois da atualização do sistema.
+O estado continua lá, então não é preciso autenticar de novo. Só execute `up` novamente se a chave do nó tiver expirado ou sido excluída. O comando mostra `tailscale: Running` quando o Tailscale está pronto para uso e pode ser executado a qualquer momento.
+
+## Início automático
+
+O computador não tem systemd nem um gancho de inicialização para usuários. Com `./install.sh --autostart`, `script-shell=~/bin/npm-sh` (com o caminho completo) é adicionado ao `~/.npmrc`. Quando um bot acorda, seus conectores baseados em npm iniciam e também iniciam o monitoramento. Até que um bot com um conector desses acorde, o Tailscale fica desligado. Isso vale para todos os comandos `npm` / `npx`; para desfazer, apague essa linha.
 
 ## Segurança e privacidade
 

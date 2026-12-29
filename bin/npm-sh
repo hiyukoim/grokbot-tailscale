@@ -1,0 +1,9 @@
+#!/bin/sh
+# npm-sh — npm's script shell, set by `script-shell` in ~/.npmrc.
+# The computer has no systemd or boot hook, but a bot's npm-based connectors start whenever
+# the bot wakes. Starting the watchdog here brings Tailscale back after a restart.
+# The command npm asked for then runs as usual.
+if [ -x "$HOME/bin/tailscale-keepalive" ] && ! pgrep -f 'tailscale-keepalive --loop' >/dev/null 2>&1; then
+  setsid nohup "$HOME/bin/tailscale-keepalive" --loop </dev/null >/dev/null 2>&1 &
+fi
+exec /bin/sh "$@"

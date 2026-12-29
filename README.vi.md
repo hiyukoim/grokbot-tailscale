@@ -29,6 +29,7 @@ Dùng hold của apt hay kho apt chính thức đều không ngăn được vi�
 | Giữ lại state | Cố định `--state` / `--statedir` tại `~/.local/share/tailscale` (`700`, tệp state là `600`) |
 | Khởi động lũy đẳng | Nếu `tailscaled` đang chạy, chỉ hiển thị tiến trình đang chạy rồi thoát |
 | Dự phòng TUN → userspace | Ở môi trường không khởi động được với TUN, chạy lại với `--tun=userspace-networking` |
+| Giám sát | `tailscale-keepalive` kiểm tra mỗi 20 giây, khởi động lại `tailscaled` nếu nó dừng và giảm khả năng bị kernel tắt khi hết bộ nhớ |
 | Không chiếm quyền DNS | Lần `up` đầu tiên dùng `--accept-dns=false` |
 
 ## Vị trí tệp
@@ -38,6 +39,8 @@ Dùng hold của apt hay kho apt chính thức đều không ngăn được vi�
 | `~/.local/bin/tailscale`, `~/.local/bin/tailscaled` | Tệp nhị phân chính thức |
 | `~/.local/share/tailscale/` | State của node (**thông tin bí mật**) |
 | `~/bin/start-tailscale` | Script khởi động và khôi phục |
+| `~/bin/tailscale-keepalive` | Giám sát |
+| `~/bin/npm-sh` | Shell npm tùy chọn, đồng thời khởi động phần giám sát |
 | `/var/run/tailscale/tailscaled.sock` | Socket (thuộc phía hệ điều hành, được tạo lại mỗi lần) |
 | `/tmp/tailscaled.log` | Nhật ký |
 
@@ -54,10 +57,14 @@ sudo ~/.local/bin/tailscale --socket=/var/run/tailscale/tailscaled.sock up --acc
 ## Sau khi cập nhật hệ điều hành (một lệnh)
 
 ```bash
-~/bin/start-tailscale
+~/bin/tailscale-keepalive
 ```
 
-Vì state vẫn còn nên bạn không cần xác thực lại. Chỉ chạy lại `up` nếu khóa của node đã hết hạn hoặc bị xóa. Không có gì tự khởi động: sau khi cập nhật hệ điều hành, cần có người chạy lệnh này.
+State vẫn còn nên không cần xác thực lại. Chỉ chạy lại `up` nếu khóa của node đã hết hạn hoặc bị xóa. Lệnh hiển thị `tailscale: Running` khi Tailscale đã dùng được và có thể chạy an toàn bất cứ lúc nào.
+
+## Tự khởi động
+
+Máy tính này không có systemd và cũng không có hook khởi động cho người dùng. Với `./install.sh --autostart`, dòng `script-shell=~/bin/npm-sh` (ghi bằng đường dẫn đầy đủ) được thêm vào `~/.npmrc`. Khi một bot thức dậy, các trình kết nối dựa trên npm của nó khởi động và khởi động luôn phần giám sát. Tailscale vẫn tắt cho đến khi một bot có trình kết nối như vậy thức dậy. Thiết lập này áp dụng cho mọi lệnh `npm` / `npx`; để hoàn tác, hãy xóa dòng đó.
 
 ## Bảo mật và quyền riêng tư
 

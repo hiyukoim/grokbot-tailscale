@@ -29,6 +29,7 @@ apt hold나 공식 apt 저장소로는 막을 수 없습니다. 패키지 DB까�
 | state 유지 | `--state` / `--statedir`를 `~/.local/share/tailscale`로 고정(`700`, state 파일은 `600`) |
 | 멱등 실행 | `tailscaled`가 이미 실행 중이면 실행 중인 프로세스만 표시하고 종료 |
 | TUN → userspace 폴백 | TUN으로 시작할 수 없는 환경에서는 `--tun=userspace-networking`으로 다시 시작 |
+| 감시 | `tailscale-keepalive`가 20초마다 확인해 `tailscaled`가 멈추면 다시 시작하고, 메모리가 부족할 때 강제 종료될 가능성을 줄임 |
 | DNS를 건드리지 않음 | 첫 `up`은 `--accept-dns=false`로 실행 |
 
 ## 파일 위치
@@ -38,6 +39,8 @@ apt hold나 공식 apt 저장소로는 막을 수 없습니다. 패키지 DB까�
 | `~/.local/bin/tailscale`, `~/.local/bin/tailscaled` | 공식 바이너리 |
 | `~/.local/share/tailscale/` | 노드 state(**비밀 정보**) |
 | `~/bin/start-tailscale` | 시작 및 복귀용 스크립트 |
+| `~/bin/tailscale-keepalive` | 감시 스크립트 |
+| `~/bin/npm-sh` | 감시 스크립트도 시작하는 npm용 셸(선택 사항) |
 | `/var/run/tailscale/tailscaled.sock` | 소켓(OS 영역, 매번 다시 생성) |
 | `/tmp/tailscaled.log` | 로그 |
 
@@ -54,10 +57,14 @@ sudo ~/.local/bin/tailscale --socket=/var/run/tailscale/tailscaled.sock up --acc
 ## OS 업데이트 후 복귀(명령 한 번)
 
 ```bash
-~/bin/start-tailscale
+~/bin/tailscale-keepalive
 ```
 
-state가 남아 있으므로 다시 인증할 필요가 없습니다. 노드 키가 만료되었거나 삭제된 경우에만 `up`을 다시 실행하세요. 자동으로 시작되지는 않으므로, OS 업데이트 후 누군가 이 명령을 실행해야 합니다.
+state가 남아 있으므로 다시 인증할 필요가 없습니다. 노드 키가 만료되었거나 삭제된 경우에만 `up`을 다시 실행하세요. Tailscale을 쓸 수 있게 되면 `tailscale: Running`이 표시됩니다. 언제 실행해도 안전합니다.
+
+## 자동 시작
+
+이 컴퓨터에는 systemd도, 사용자가 쓸 수 있는 부팅 훅도 없습니다. `./install.sh --autostart`를 사용하면 `~/.npmrc`에 `script-shell=~/bin/npm-sh`(실제로는 전체 경로)가 추가됩니다. 봇이 깨어나면 npm 기반 커넥터가 시작되고, 이때 감시 스크립트도 시작됩니다. 그런 커넥터가 있는 봇이 깨어나기 전까지 Tailscale은 꺼져 있습니다. 이 설정은 모든 `npm` / `npx` 명령에 적용됩니다. 되돌리려면 해당 줄을 삭제하세요.
 
 ## 보안 / 개인정보
 

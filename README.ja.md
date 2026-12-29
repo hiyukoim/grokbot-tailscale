@@ -29,6 +29,7 @@ apt の hold や公式 apt リポジトリでは防げません（パッケー�
 | state 永続化 | `--state` / `--statedir` を `~/.local/share/tailscale`（`700`、state ファイルは `600`）に固定 |
 | 冪等な起動 | `tailscaled` 起動済みなら状態表示のみで終了 |
 | TUN → userspace フォールバック | TUN で起動できない環境では `--tun=userspace-networking` で再起動 |
+| 見張り | `tailscale-keepalive` が20秒ごとに確認し、`tailscaled` が落ちたら再起動。メモリ不足のときも強制終了されにくくする |
 | DNS を奪わない | 初回 `up` は `--accept-dns=false` |
 
 ## 配置
@@ -38,6 +39,8 @@ apt の hold や公式 apt リポジトリでは防げません（パッケー�
 | `~/.local/bin/tailscale`, `~/.local/bin/tailscaled` | 公式バイナリ |
 | `~/.local/share/tailscale/` | ノード state（**秘密情報**） |
 | `~/bin/start-tailscale` | 起動・復帰ヘルパー |
+| `~/bin/tailscale-keepalive` | 見張り |
+| `~/bin/npm-sh` | 見張りも起動する npm 用シェル（任意） |
 | `/var/run/tailscale/tailscaled.sock` | ソケット（OS 側、毎回再作成） |
 | `/tmp/tailscaled.log` | ログ |
 
@@ -54,10 +57,14 @@ sudo ~/.local/bin/tailscale --socket=/var/run/tailscale/tailscaled.sock up --acc
 ## OS 更新後の復帰（1 コマンド）
 
 ```bash
-~/bin/start-tailscale
+~/bin/tailscale-keepalive
 ```
 
-state が残っているので再認証は不要です。ノードキーが失効・削除されていた場合のみ `up` をやり直してください。自動起動はしません（OS 更新後に誰かがこのコマンドを実行する必要があります）。
+state が残っているので再認証は不要です。ノードキーが失効・削除されていた場合のみ `up` をやり直してください。Tailscale が使える状態になると `tailscale: Running` と表示します。いつ実行しても安全です。
+
+## 自動起動
+
+このコンピュータには systemd も、ユーザーが使える起動時フックもありません。`./install.sh --autostart` を使うと、`~/.npmrc` に `script-shell=~/bin/npm-sh`（実際はフルパス）を追加します。ボットが動き出すと npm ベースのコネクタが起動し、そのとき見張りも起動します。そうしたコネクタを持つボットが動き出すまでは、Tailscale は止まったままです。この設定はすべての `npm` / `npx` コマンドに効きます。元に戻すには、その行を削除してください。
 
 ## セキュリティ / プライバシー
 

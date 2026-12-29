@@ -29,6 +29,7 @@ Hold apt atau repositori apt resmi tidak bisa mencegahnya, karena seluruh basis 
 | State persisten | Menetapkan `--state` / `--statedir` ke `~/.local/share/tailscale` (`700`, file state `600`) |
 | Start yang idempoten | Jika `tailscaled` sudah berjalan, hanya menampilkan proses yang berjalan lalu selesai |
 | Fallback TUN → userspace | Jika tidak bisa dimulai dengan TUN, dijalankan ulang dengan `--tun=userspace-networking` |
+| Pemantau | `tailscale-keepalive` memeriksa setiap 20 detik, menjalankan ulang `tailscaled` jika berhenti, dan mengurangi kemungkinan kernel mematikannya saat memori habis |
 | Tidak mengambil alih DNS | `up` pertama memakai `--accept-dns=false` |
 
 ## Lokasi file
@@ -38,6 +39,8 @@ Hold apt atau repositori apt resmi tidak bisa mencegahnya, karena seluruh basis 
 | `~/.local/bin/tailscale`, `~/.local/bin/tailscaled` | Biner resmi |
 | `~/.local/share/tailscale/` | State node (**rahasia**) |
 | `~/bin/start-tailscale` | Skrip untuk memulai dan memulihkan |
+| `~/bin/tailscale-keepalive` | Pemantau |
+| `~/bin/npm-sh` | Shell npm opsional yang juga memulai pemantau |
 | `/var/run/tailscale/tailscaled.sock` | Socket (di sisi OS, dibuat ulang setiap kali) |
 | `/tmp/tailscaled.log` | Log |
 
@@ -54,10 +57,14 @@ sudo ~/.local/bin/tailscale --socket=/var/run/tailscale/tailscaled.sock up --acc
 ## Setelah OS diperbarui (satu perintah)
 
 ```bash
-~/bin/start-tailscale
+~/bin/tailscale-keepalive
 ```
 
-Karena state masih ada, Anda tidak perlu melakukan autentikasi ulang. Jalankan `up` lagi hanya jika kunci node sudah kedaluwarsa atau dihapus. Tidak ada yang dimulai secara otomatis: seseorang harus menjalankan perintah ini setelah OS diperbarui.
+State masih ada, jadi tidak perlu autentikasi ulang. Jalankan `up` lagi hanya jika kunci node sudah kedaluwarsa atau dihapus. Perintah ini menampilkan `tailscale: Running` setelah Tailscale bisa dipakai, dan aman dijalankan kapan saja.
+
+## Mulai otomatis
+
+Komputer ini tidak punya systemd maupun hook boot untuk pengguna. Dengan `./install.sh --autostart`, `script-shell=~/bin/npm-sh` (berupa path lengkap) ditambahkan ke `~/.npmrc`. Saat bot aktif, konektor berbasis npm miliknya dimulai dan ikut memulai pemantau. Sampai bot dengan konektor seperti itu aktif, Tailscale tetap mati. Pengaturan ini berlaku untuk semua perintah `npm` / `npx`; untuk membatalkannya, hapus baris tersebut.
 
 ## Keamanan dan privasi
 

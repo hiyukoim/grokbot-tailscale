@@ -29,8 +29,11 @@ run_daemon() {
 }
 
 echo "starting tailscaled (TUN mode)…"
+# After a crash the old socket file is still there. Remove it, otherwise the wait below
+# ends at once and we wrongly fall back to userspace mode, which has no working routes.
+sudo rm -f "$SOCK"
 run_daemon
-for _ in $(seq 1 20); do [ -S "$SOCK" ] && break; sleep 0.5; done
+for _ in $(seq 1 20); do [ -S "$SOCK" ] && pgrep -x tailscaled >/dev/null && break; sleep 0.5; done
 
 if ! pgrep -x tailscaled >/dev/null; then
   echo "TUN start failed, falling back to userspace-networking"

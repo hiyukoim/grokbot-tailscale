@@ -29,6 +29,7 @@ apt hold veya resmi apt deposu bunu önleyemez, çünkü paket veritabanının t
 | Kalıcı state | `--state` / `--statedir` değerlerini `~/.local/share/tailscale` olarak sabitler (`700`, state dosyası `600`) |
 | Idempotent başlatma | `tailscaled` zaten çalışıyorsa yalnızca çalışan süreci gösterir ve çıkar |
 | TUN → userspace geçişi | TUN ile başlatılamayan ortamlarda `--tun=userspace-networking` ile yeniden başlatır |
+| Gözetleyici | `tailscale-keepalive` 20 saniyede bir kontrol eder, `tailscaled` durursa yeniden başlatır ve bellek yetersizken çekirdeğin onu sonlandırma olasılığını azaltır |
 | DNS'e dokunmaz | İlk `up` komutu `--accept-dns=false` kullanır |
 
 ## Dosya konumları
@@ -38,6 +39,8 @@ apt hold veya resmi apt deposu bunu önleyemez, çünkü paket veritabanının t
 | `~/.local/bin/tailscale`, `~/.local/bin/tailscaled` | Resmi ikili dosyalar |
 | `~/.local/share/tailscale/` | Düğüm state'i (**gizli**) |
 | `~/bin/start-tailscale` | Başlatma ve geri dönüş betiği |
+| `~/bin/tailscale-keepalive` | Gözetleyici |
+| `~/bin/npm-sh` | Gözetleyiciyi de başlatan isteğe bağlı npm kabuğu |
 | `/var/run/tailscale/tailscaled.sock` | Soket (işletim sistemi tarafında, her seferinde yeniden oluşturulur) |
 | `/tmp/tailscaled.log` | Günlük |
 
@@ -54,10 +57,14 @@ sudo ~/.local/bin/tailscale --socket=/var/run/tailscale/tailscaled.sock up --acc
 ## İşletim sistemi güncellemesinden sonra (tek komut)
 
 ```bash
-~/bin/start-tailscale
+~/bin/tailscale-keepalive
 ```
 
-State korunduğu için yeniden kimlik doğrulaması gerekmez. `up` komutunu yalnızca düğüm anahtarının süresi dolduysa veya anahtar silindiyse yeniden çalıştırın. Hiçbir şey otomatik başlamaz: işletim sistemi güncellemesinden sonra birinin bu komutu çalıştırması gerekir.
+State yerinde durduğu için yeniden kimlik doğrulamanız gerekmez. `up` komutunu yalnızca düğüm anahtarının süresi dolduysa veya silindiyse yeniden çalıştırın. Tailscale kullanılabilir olduğunda `tailscale: Running` yazar ve istediğiniz zaman güvenle çalıştırılabilir.
+
+## Otomatik başlatma
+
+Bilgisayarda systemd ya da kullanıcılar için bir açılış kancası yok. `./install.sh --autostart`, `~/.npmrc` dosyasına `script-shell=~/bin/npm-sh` satırını (tam yol olarak) ekler. Bir bot uyandığında npm tabanlı bağlayıcıları başlar ve gözetleyiciyi de başlatır. Böyle bir bağlayıcısı olan bir bot uyanana kadar Tailscale kapalı kalır. Bu ayar tüm `npm` / `npx` komutları için geçerlidir; geri almak için o satırı silin.
 
 ## Güvenlik ve gizlilik
 
